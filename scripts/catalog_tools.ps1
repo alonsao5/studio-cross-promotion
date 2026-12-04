@@ -170,9 +170,13 @@ function Show-Report {
 	else { Say "`nEL CATÁLOGO TIENE $($script:Errors.Count) ERRORES. Corrígelos y vuelve a intentarlo." "Red" }
 }
 
-function Git([string[]]$a) {
-	$out = & git -C $Root @a 2>&1
+function Invoke-GitCmd([string[]]$a) {
+	# git writes progress to stderr: never treat that as a PowerShell error
+	$prev = $ErrorActionPreference
+	$ErrorActionPreference = "Continue"
+	$out = & git.exe -C $Root @a 2>&1 | ForEach-Object { "$_" }
 	$script:GitCode = $LASTEXITCODE
+	$ErrorActionPreference = $prev
 	return ($out | Out-String).Trim()
 }
 
@@ -183,12 +187,12 @@ function Invoke-Publish {
 	if ($script:Errors.Count -gt 0) { Say "No se ha publicado nada." "Red"; return 1 }
 	# remote changes first: never overwrite someone else's work
 	Say "`nComprobando cambios en GitHub..." "Cyan"
-	Git @("fetch", "origin", $Branch) | Out-Null
+	Invoke-GitCmd @("fetch", "origin", $Branch) | Out-Null
 	if ($script:GitCode -ne 0) { Say "No se pudo conectar con GitHub (¿sin internet o sin sesión iniciada?). No se ha publicado nada." "Red"; return 1 }
-	$behind = [int](Git @("rev-list", "--count", "HEAD..origin/$Branch"))
+	$behind = [int](Invoke-GitCmd @("rev-list", "--count", "HEAD..origin/$Branch"))
 	if ($behind -gt 0) {
 		Say "GitHub tiene $behind cambios que no están en este PC. Intentando traerlos sin tocar tus cambios..." "Yellow"
-		$r = Git @("pull", "--ff-only", "origin", $Branch)
+		$r = Invoke-GitCmd @("pull", "--ff-only", "origin", $Branch)
 		if ($script:GitCode -ne 0) {
 			Say "CONFLICTO: hay cambios en GitHub que chocan con los tuyos. No se ha sobrescrito nada ni se ha publicado." "Red"
 			Say "Guarda una copia de tu catalog.json, y revisa el repositorio (ABRIR_REPOSITORIO.bat) antes de continuar." "Red"
@@ -198,11 +202,11 @@ function Invoke-Publish {
 		$c = Invoke-Validate $false
 		if ($script:Errors.Count -gt 0) { Show-Report; Say "Tras traer los cambios de GitHub el catálogo no es válido. No se ha publicado nada." "Red"; return 1 }
 	}
-	$status = Git @("status", "--porcelain")
+	$status = Invoke-GitCmd @("status", "--porcelain")
 	if ($status -eq "") { Say "`nNo hay cambios que publicar. El catálogo publicado ya es la versión $($c.catalog_version)." "Green"; return 0 }
 	# backup of the previous published version, then bump catalog_version (text replace keeps your formatting)
 	$stamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
-	$prev = Git @("show", "HEAD:catalog.json")
+	$prev = Invoke-GitCmd @("show", "HEAD:catalog.json")
 	if ($script:GitCode -eq 0 -and $prev -ne "") {
 		[IO.File]::WriteAllText((Join-Path $Root "backups\catalog_${stamp}_antes.json"), $prev, $Utf8NoBom)
 	}
@@ -215,10 +219,10 @@ function Invoke-Publish {
 	[IO.File]::WriteAllText($CatalogPath, $raw, $Utf8NoBom)
 	Copy-Item $CatalogPath (Join-Path $Root "backups\catalog_${stamp}_v$newVersion.json")
 	Say "Versión del catálogo: $newVersion (copia guardada en backups\)" "Cyan"
-	Git @("add", "-A") | Out-Null
-	Git @("commit", "-m", "Catálogo v$newVersion") | Out-Null
+	Invoke-GitCmd @("add", "-A") | Out-Null
+	Invoke-GitCmd @("commit", "-m", "Catálogo v$newVersion") | Out-Null
 	if ($script:GitCode -ne 0) { Say "No se pudo crear el commit." "Red"; return 1 }
-	$p = Git @("push", "origin", $Branch)
+	$p = Invoke-GitCmd @("push", "origin", $Branch)
 	if ($script:GitCode -ne 0) {
 		Say "GitHub ha rechazado la subida (posible cambio remoto simultáneo). Tu cambio está guardado en este PC; vuelve a ejecutar PUBLICAR_CAMBIOS.bat." "Red"
 		Say $p "DarkGray"
