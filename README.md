@@ -1,4 +1,4 @@
-# Studio Cross Promotion (prueba de conflicto remoto)
+# Studio Cross Promotion
 
 Catálogo **centralizado y público** de promoción cruzada del estudio: qué juegos se anuncian
 dentro de los demás juegos (pantalla «Más juegos») y qué redes sociales aparecen en
