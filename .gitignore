@@ -1,0 +1,6 @@
+# Copias locales: no se publican (solo en este PC)
+backups/*
+!backups/.gitkeep
+Thumbs.db
+desktop.ini
+*.tmp

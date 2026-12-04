@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "studio": {
+    "name": "",
+    "logo_url": "",
+    "socials": {
+      "instagram": {
+        "enabled": false,
+        "url": ""
+      },
+      "tiktok": {
+        "enabled": false,
+        "url": ""
+      },
+      "youtube": {
+        "enabled": false,
+        "url": ""
+      }
+    }
+  },
+  "games": [
+    {
+      "id": "disaster_master",
+      "name": "Disaster Master Destroy City",
+      "enabled": false,
+      "published": false,
+      "featured": false,
+      "new_release": false,
+      "sort_order": 1,
+      "icon_url": "https://raw.githubusercontent.com/alonsao5/studio-cross-promotion/main/assets/games/disaster_master/icon_512.png",
+      "banner_url": "https://raw.githubusercontent.com/alonsao5/studio-cross-promotion/main/assets/games/disaster_master/banner_1024x500.png",
+      "description": {
+        "es": "Destruye ciudades utilizando poderosas catástrofes naturales.",
+        "en": "Destroy cities using powerful natural disasters."
+      },
+      "genre": {
+        "es": "Simulación y destrucción",
+        "en": "Simulation and destruction"
+      },
+      "google_play_url": "",
+      "app_store_url": ""
+    },
+    {
+      "id": "deep_space_miner",
+      "name": "Deep Space Miner",
+      "enabled": false,
+      "published": false,
+      "featured": false,
+      "new_release": false,
+      "sort_order": 2,
+      "icon_url": "",
+      "banner_url": "",
+      "description": {
+        "es": "Excava, descubre minerales y construye tu imperio minero.",
+        "en": "Dig, discover minerals and build your mining empire."
+      },
+      "genre": {
+        "es": "Idle y minería",
+        "en": "Idle and mining"
+      },
+      "google_play_url": "",
+      "app_store_url": ""
+    }
+  ]
+}
